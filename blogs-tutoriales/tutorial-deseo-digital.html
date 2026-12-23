@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tutorial: Tu deseo digital — t3chwithpao</title>
+<meta name="description" content="Personaliza tu deseo digital: escribe tu mensaje, elige la escena y los colores, y regálaselo a alguien con un link. Sin programar.">
+<meta property="og:title" content="Tutorial: Tu deseo digital ✶">
+<meta property="og:description" content="Crea un deseo que se cumple soplando al micrófono y regálalo con un link.">
+<meta property="og:image" content="https://portfolio-t3chwithpao.vercel.app/assets/deseo-portada.jpg">
+<link rel="stylesheet" href="../styles.css">
+<link rel="icon" href="../assets/star.png" type="image/png">
+<style>
+  .deseo-steps{ display:flex; flex-direction:column; gap:10px; margin:6px 0 22px; padding-left:0; }
+  .deseo-steps li{ color:var(--ink-soft); font-size:15.5px; display:flex; gap:12px; }
+  .deseo-steps li b{ font-family:var(--mono); color:var(--blue); min-width:22px; }
+  .detail-body h2{ font-size:clamp(24px,3.2vw,32px); margin:44px 0 14px; }
+  .detail-body h3{ font-size:19px; margin:0 0 10px; }
+
+  /* ---------- generador ---------- */
+  .gen{ display:flex; flex-wrap:wrap; gap:28px; align-items:flex-start; padding-bottom:70px; }
+  .gen-form{ flex:999 1 480px; min-width:0; display:flex; flex-direction:column; gap:18px; }
+  .gen-preview{ flex:1 1 300px; min-width:0; position:sticky; top:calc(var(--nav-h) + 16px); display:flex; flex-direction:column; gap:12px; }
+  .gen-step{ background:#fff; border:1.5px solid var(--ink); border-radius:var(--radius); padding:22px 22px 24px; margin:0; display:flex; flex-direction:column; gap:12px; }
+  .gen-step legend{ font-family:var(--display); font-weight:700; font-size:19px; padding:0 6px; margin-left:-6px; }
+  .gen-step legend span{ font-family:var(--mono); color:var(--blue); font-size:14px; margin-right:8px; }
+  .gen-step p.ayuda{ color:var(--ink-soft); font-size:14px; }
+  .gen label{ font-family:var(--mono); font-size:12.5px; color:var(--ink); display:block; margin-bottom:6px; }
+  .gen input[type=text], .gen textarea{
+    width:100%; font:inherit; font-size:15px; color:var(--ink); background:var(--cream);
+    border:1.5px solid var(--ink); border-radius:var(--radius-sm); padding:12px 14px;
+  }
+  .gen textarea{ min-height:120px; resize:vertical; }
+  .gen .contador{ font-family:var(--mono); font-size:11.5px; color:var(--ink-soft); text-align:right; margin-top:4px; }
+  .opciones{ display:flex; flex-wrap:wrap; gap:10px; }
+  .opcion input{ position:absolute; opacity:0; pointer-events:none; }
+  .opcion span{
+    display:inline-flex; align-items:center; min-height:44px; padding:0 18px; border-radius:999px;
+    border:1.5px solid var(--ink); font-family:var(--mono); font-size:13px; cursor:pointer; background:#fff;
+  }
+  .opcion input:checked + span{ background:var(--blue); border-color:var(--blue); color:#fff; }
+  .opcion input:focus-visible + span{ outline:3px solid var(--blue); outline-offset:3px; }
+  .paletas{ display:flex; flex-wrap:wrap; gap:10px; }
+  .paleta{
+    display:inline-flex; align-items:center; gap:8px; min-height:44px; padding:0 14px 0 8px;
+    border:1.5px solid var(--ink); border-radius:999px; background:#fff; font-family:var(--mono); font-size:12.5px; cursor:pointer;
+  }
+  .paleta i{ display:inline-flex; }
+  .paleta i b{ width:18px; height:18px; border-radius:50%; border:1px solid rgba(34,26,18,.25); margin-right:-5px; }
+  .colores{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+  .color{ display:flex; align-items:center; gap:10px; }
+  .color input{ width:44px; height:44px; border:1.5px solid var(--ink); border-radius:12px; padding:2px; background:#fff; cursor:pointer; }
+  .color label{ margin:0; }
+  .aviso{ font-size:13.5px; color:var(--maroon); display:none; }
+  .aviso.visible{ display:block; }
+  .marco{ border:1.5px solid var(--ink); border-radius:28px; overflow:hidden; background:#000; aspect-ratio:9/16; max-height:620px; }
+  .marco iframe{ width:100%; height:100%; border:0; display:block; }
+  .gen-preview p{ font-size:13px; color:var(--ink-soft); }
+  .link-box{ font-family:var(--mono); font-size:12px; background:#fff; border:1.5px dashed var(--ink); border-radius:var(--radius-sm); padding:12px 14px; word-break:break-all; color:var(--ink-soft); }
+  .acciones{ display:flex; flex-wrap:wrap; gap:10px; }
+  .acciones .btn{ min-height:44px; }
+
+  .cta-box{ background:var(--blue); color:#fff; border-radius:var(--radius); padding:34px 30px; display:flex; flex-direction:column; gap:14px; margin:20px 0 10px; }
+  .cta-box h2{ color:#fff; margin:0; }
+  .cta-box p{ color:#fff; opacity:.92; margin:0; }
+  .cta-box .acciones .btn-outline{ color:#fff; }
+  .cta-box .acciones .btn-outline:hover{ background:#fff; color:var(--blue); }
+
+  @media (max-width: 860px){
+    .detail-hero{ grid-template-columns:1fr; }
+    .gen-preview{ position:static; }
+    .marco{ max-height:560px; margin:0 auto; width:100%; max-width:340px; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="container nav-inner">
+    <a href="../index.html" class="brand">t3chwithpao<span class="dot">.</span></a>
+    <ul class="nav-links">
+      <li><a href="../index.html">Inicio</a></li>
+      <li><a href="../proyectos.html">Proyectos</a></li>
+      <li><a href="../blogs.html" class="active">Blogs</a></li>
+      <li><a href="../experiencia.html">Experiencia</a></li>
+      <li><a href="../index.html#contacto" class="nav-cta">Conectemos</a></li>
+    </ul>
+    <button class="nav-toggle" aria-label="Abrir menú">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<div class="container" style="padding-top:28px;">
+  <a href="../blogs.html" class="btn btn-outline btn-sm" style="border-color:var(--ink);">← Todos los blogs</a>
+</div>
+
+<section class="container detail-hero" style="padding-top:34px;">
+  <div>
+    <span class="eyebrow">Tecnología creativa</span>
+    <h1>Tutorial: Tu deseo digital ✶</h1>
+    <p style="margin-top:16px;color:var(--ink-soft);max-width:46ch;">
+      Un diente de león, una vela de cumpleaños y unas astromelias que reaccionan a tu soplido.
+      Aquí te enseño cómo funciona y cómo crear tu propia versión.
+      La puedes regalar a alguien solo con tu link :)
+      No necesitas saber programar.
+
+    </p>
+
+    <a href="https://paodiazs.github.io/deseo-digital/" target="_blank" rel="noopener" class="btn btn-primary">✶ Página web deseo digital</a>
+  </div>
+  <div class="detail-media-main"><img src="../assets/deseo-portada.jpg" alt="Diente de león digital con sus semillas volando sobre fondo negro"></div>
+</section>
+
+<section class="container detail-body">
+  <h2 style="margin-top:0">¿Cómo funciona?</h2>
+  <p>Este proyecto nació con un sensor y un ESP32: soplabas a un sensor y los pétalos volaban en la pantalla. Muchas personas me pidieron el tutorial y para que cualquiera lo pueda usar desde su celular, hice esta versión que usa el <strong>micrófono</strong>. Quiero explicarles cómo es el proceso así que por dentro pasan estas tres cosas:</p>
+  <ol class="deseo-steps">
+    <li><b>01</b><span><strong>p5.js dibuja todo.</strong> Es una librería de JavaScript para hacer arte con código. Cada semilla, pétalo y llama es una figura que se vuelve a pintar unas 60 veces por segundo.</span></li>
+    <li><b>02</b><span><strong>El micrófono mide qué tan fuerte soplas.</strong> El navegador escucha el sonido y calcula su volumen. Como un soplido tiene muchos sonidos graves, filtra lo agudo para que hablar no cuente tanto como soplar.</span></li>
+    <li><b>03</b><span><strong>El volumen se vuelve viento.</strong> Ese número, de 0 a 100, decide cuántas semillas se sueltan y qué tan lejos vuelan. Cuando ya no queda ninguna (o se apaga la vela), aparece el mensaje.</span></li>
+  </ol>
+  <p>Tu audio no se graba ni se manda a ningún lado: todo pasa dentro de tu navegador.</p>
+
+  <h2>Crea tu deseo para regalar</h2>
+  <p>Llena estos pasos y, a la derecha, ves cómo va quedando. Al final tendrás un link listo para compartir.</p>
+</section>
+
+<section class="container">
+  <div class="gen">
+    <form class="gen-form" id="generador" autocomplete="off" onsubmit="return false">
+
+      <fieldset class="gen-step">
+        <legend><span>01</span>Escribe tu mensaje</legend>
+        <p class="ayuda">Es lo que aparece cuando terminas de soplar. Cada Enter es un renglón nuevo.</p>
+        <div>
+          <label for="mensaje">Mensaje</label>
+          <textarea id="mensaje" maxlength="400" placeholder="Feliz cumpleaños, mamá&#10;que este año se cumpla&#10;todo lo que soñaste.">Feliz cumpleaños, mamá
+que este año se cumpla
+todo lo que soñaste.</textarea>
+          <div class="contador" id="contador-mensaje">0 / 400</div>
+        </div>
+        <div>
+          <label for="de">Firma (opcional)</label>
+          <input type="text" id="de" maxlength="60" value="con amor, Pao" placeholder="con amor, Pao">
+        </div>
+        <div>
+          <label for="titulo">Título de la entrada (opcional)</label>
+          <input type="text" id="titulo" maxlength="40" placeholder="Pide un deseo">
+        </div>
+      </fieldset>
+
+      <fieldset class="gen-step">
+        <legend><span>02</span>Elige la escena</legend>
+        <p class="ayuda">La vela es perfecta para un cumpleaños; las flores, para cualquier día.</p>
+        <div class="opciones" role="radiogroup" aria-label="Escena">
+          <label class="opcion"><input type="radio" name="escena" value="flor"><span>Diente de león</span></label>
+          <label class="opcion"><input type="radio" name="escena" value="vela" checked><span>Vela de cumpleaños</span></label>
+          <label class="opcion"><input type="radio" name="escena" value="astromelia"><span>Astromelia</span></label>
+        </div>
+      </fieldset>
+
+      <fieldset class="gen-step">
+        <legend><span>03</span>Ponle tus colores</legend>
+        <p class="ayuda">Empieza con una paleta y ajusta lo que quieras. Los colores son códigos hexadecimales, como <code>#001fff</code>: así los entiende la computadora.</p>
+        <div class="paletas">
+          <button type="button" class="paleta" data-colores="000000,dadada,c9a7ff,001fff"><i><b style="background:#000000"></b><b style="background:#dadada"></b><b style="background:#c9a7ff"></b><b style="background:#001fff"></b></i>Noche</button>
+          <button type="button" class="paleta" data-colores="2a0f1f,ffe3ee,ffd23f,ff5d8f"><i><b style="background:#2a0f1f"></b><b style="background:#ffe3ee"></b><b style="background:#ffd23f"></b><b style="background:#ff5d8f"></b></i>Cumple</button>
+          <button type="button" class="paleta" data-colores="0b1033,ffffff,6ebde7,001fff"><i><b style="background:#0b1033"></b><b style="background:#ffffff"></b><b style="background:#6ebde7"></b><b style="background:#001fff"></b></i>Azul eléctrico</button>
+          <button type="button" class="paleta" data-colores="0f1f17,e6f4d8,c7e930,2f7a4f"><i><b style="background:#0f1f17"></b><b style="background:#e6f4d8"></b><b style="background:#c7e930"></b><b style="background:#2f7a4f"></b></i>Bosque</button>
+        </div>
+        <div class="colores">
+          <div class="color"><input type="color" id="fondo" value="#2a0f1f"><label for="fondo">Fondo</label></div>
+          <div class="color"><input type="color" id="texto" value="#ffe3ee"><label for="texto">Texto</label></div>
+          <div class="color"><input type="color" id="acento" value="#ffd23f"><label for="acento">Detalles</label></div>
+          <div class="color"><input type="color" id="boton" value="#ff5d8f"><label for="boton">Botones</label></div>
+        </div>
+        <p class="aviso" id="aviso-contraste" role="status">Ojo: el texto y el fondo se parecen mucho y puede costar leer el mensaje. Prueba un texto más claro o un fondo más oscuro.</p>
+      </fieldset>
+
+      <fieldset class="gen-step">
+        <legend><span>04</span>Compártelo</legend>
+        <p class="ayuda">Este es tu link. Quien lo abra solo tiene que tocar <strong>Empezar</strong>, permitir el micrófono y soplar.</p>
+        <div class="link-box" id="link-final"></div>
+        <div class="acciones">
+          <button type="button" class="btn btn-primary" id="copiar">Copiar link</button>
+          <a class="btn btn-outline" id="abrir" target="_blank" rel="noopener">Abrir</a>
+        </div>
+        <p class="ayuda" id="copiado" role="status" aria-live="polite"></p>
+      </fieldset>
+    </form>
+
+    <aside class="gen-preview" aria-label="Vista previa">
+      <div class="marco"><iframe id="vista" title="Vista previa de tu deseo" allow="microphone"></iframe></div>
+      <p>Vista previa: toca <strong>Empezar</strong> y sopla para probarlo. Si no tienes micrófono, mantén presionada la pantalla.</p>
+    </aside>
+  </div>
+</section>
+
+<section class="container detail-body">
+
+  <h2>¿Algo no funciona?</h2>
+  <p><strong>No reacciona al soplar:</strong> revisa que diste permiso al micrófono (el candadito junto a la dirección de la página) y sopla cerca del micrófono. En la computadora también puedes mantener presionada la barra espaciadora.</p>
+  <p><strong>Pide permiso cada vez:</strong> es normal; por seguridad, los navegadores preguntan antes de usar el micrófono.</p>
+  <p><strong>Se ve raro el mensaje:</strong> los mensajes cortos, de 2 a 5 renglones, son los que mejor se leen.</p>
+  <p><strong>¿Otra duda?</strong> Respóndeme el correo del newsletter y te ayudo.</p>
+
+  <div class="cta-box">
+    <h2>¿Lo hiciste? Me gustaría verlo!</h2>
+    <p>Mándame una foto o video o etiquétame en Instagram. 
+      Y si quieres un proyecto de tecnología creativa nuevo cada mes, suscríbete a mi newsletter.</p>
+    <div class="acciones">
+      <a class="btn btn-light" href="https://techwithpao.beehiiv.com/subscribe" target="_blank" rel="noopener">Suscribirme al newsletter</a>
+      <a class="btn btn-outline" href="https://buymeacoffee.com/t3chwithpao" target="_blank" rel="noopener">Invítame un café ☕</a>
+    </div>
+  </div>
+
+  <div class="tag-row">
+    <span class="tag-pill">p5.js</span>
+    <span class="tag-pill">JavaScript</span>
+    <span class="tag-pill">Web Audio</span>
+    <span class="tag-pill">Tecnología creativa</span>
+  </div>
+</section>
+
+<footer>
+  <div class="container footer-inner">
+    <p>© 2026 </p>
+    <a href="../index.html">t3chwithpao</a>
+    <p> ★</p>
+  </div>
+</footer>
+
+<script src="../script.js"></script>
+<script>
+// ---------- Generador del link del deseo ----------
+(function () {
+  const $ = id => document.getElementById(id);
+  const campos = ["mensaje", "de", "titulo", "fondo", "texto", "acento", "boton"];
+  const base = new URL("https://paodiazs.github.io/deseo-digital/");
+  let espera;
+
+  function armarLink() {
+    const p = new URLSearchParams();
+    const mensaje = $("mensaje").value.trim();
+    if (mensaje) p.set("mensaje", mensaje);
+    p.set("de", $("de").value.trim());
+    if ($("titulo").value.trim()) p.set("titulo", $("titulo").value.trim());
+    p.set("escena", document.querySelector('input[name="escena"]:checked').value);
+    ["fondo", "texto", "acento", "boton"].forEach(c => p.set(c, $(c).value.replace("#", "")));
+    return base.href + "?" + p.toString().replace(/\+/g, "%20");
+  }
+
+  // Contraste entre texto y fondo (WCAG)
+  function luz(hex) {
+    const c = [1, 3, 5].map(i => parseInt(hex.substr(i, 2), 16) / 255)
+      .map(v => v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4));
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+  }
+  function contraste(a, b) {
+    const [x, y] = [luz(a), luz(b)].sort((m, n) => n - m);
+    return (x + 0.05) / (y + 0.05);
+  }
+
+  function actualizar(recargarVista) {
+    const link = armarLink();
+    $("link-final").textContent = link;
+    $("abrir").href = link;
+    $("whatsapp").href = "https://wa.me/?text=" + encodeURIComponent("Te mandé un deseo ✶ Ábrelo, permite el micrófono y sopla: " + link);
+    $("contador-mensaje").textContent = $("mensaje").value.length + " / 400";
+    $("aviso-contraste").classList.toggle("visible", contraste($("texto").value, $("fondo").value) < 4.5);
+    if (recargarVista) {
+      clearTimeout(espera);
+      espera = setTimeout(() => { $("vista").src = link; }, 600);
+    }
+  }
+
+  campos.forEach(id => $(id).addEventListener("input", () => actualizar(true)));
+  document.querySelectorAll('input[name="escena"]').forEach(r => r.addEventListener("change", () => actualizar(true)));
+  document.querySelectorAll(".paleta").forEach(b => b.addEventListener("click", () => {
+    const [fondo, texto, acento, boton] = b.dataset.colores.split(",");
+    $("fondo").value = "#" + fondo; $("texto").value = "#" + texto;
+    $("acento").value = "#" + acento; $("boton").value = "#" + boton;
+    actualizar(true);
+  }));
+  $("copiar").addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(armarLink());
+      $("copiado").textContent = "¡Link copiado! Pégalo donde quieras ✶";
+    } catch (e) {
+      $("copiado").textContent = "No se pudo copiar automáticamente: selecciona el link de arriba y cópialo.";
+    }
+  });
+
+  actualizar(false);
+  $("vista").src = armarLink();
+})();
+</script>
+</body>
+</html>
