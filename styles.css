@@ -1111,3 +1111,52 @@ footer{
     font-size: 1.15rem;
   }
 }
+
+/* ---------- Newsletter ---------- */
+.newsletter{
+  background: var(--blue);
+  color: #fff;
+  padding: 72px 0;
+}
+.newsletter-inner{
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 28px 48px;
+}
+.newsletter-texto{
+  flex: 1 1 460px;
+  max-width: 640px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.newsletter-eyebrow{
+  font-family: var(--mono);
+  font-size: 13px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  opacity: .9;
+}
+.newsletter h2{
+  color: #fff;
+  font-size: clamp(28px, 4vw, 42px);
+}
+.newsletter p{
+  color: #fff;
+  opacity: .92;
+  font-size: 16px;
+  line-height: 1.6;
+  margin: 0;
+}
+.newsletter-btn{
+  flex: none;
+  color: var(--blue);
+  font-size: 16px;
+  padding: 16px 32px;
+}
+@media (max-width: 640px){
+  .newsletter{ padding: 56px 0; }
+  .newsletter-btn{ width: 100%; text-align: center; justify-content: center; }
+}
