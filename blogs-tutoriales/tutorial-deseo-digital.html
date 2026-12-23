@@ -265,8 +265,9 @@ todo lo que soñaste.</textarea>
   function actualizar(recargarVista) {
     const link = armarLink();
     $("link-final").textContent = link;
-    $("abrir").href = link;
-    $("whatsapp").href = "https://wa.me/?text=" + encodeURIComponent("Te mandé un deseo ✶ Ábrelo, permite el micrófono y sopla: " + link);
+    if ($("abrir")) $("abrir").href = link;
+    // El botón de WhatsApp es opcional: si lo quitas de la página, esto no truena
+    if ($("whatsapp")) $("whatsapp").href = "https://wa.me/?text=" + encodeURIComponent("Te mandé un deseo ✶ Ábrelo, permite el micrófono y sopla: " + link);
     $("contador-mensaje").textContent = $("mensaje").value.length + " / 400";
     $("aviso-contraste").classList.toggle("visible", contraste($("texto").value, $("fondo").value) < 4.5);
     if (recargarVista) {
